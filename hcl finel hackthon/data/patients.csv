@@ -1,0 +1,6 @@
+patient_id,patient_name,email,phone
+1,Lokesh Nemala,lokesh@email.com,9876543210
+2,Preethi Reddy,preethi@email.com,9876543211
+3,Aakash Gupta,aakash@email.com,9876543212
+4,,bademail,9876543213
+5,Lokesh Nemala,lokesh@email.com,9876543210

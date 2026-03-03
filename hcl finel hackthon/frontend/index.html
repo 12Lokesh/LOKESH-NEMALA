@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>MedConnect – Choose Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0f1e;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #4f8ef7;
+      --accent2: #6c4ff7;
+      --text: #e2e8f0;
+      --muted: #8898aa;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-image: radial-gradient(ellipse 70% 50% at 20% 10%, rgba(79, 142, 247, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 70% at 80% 80%, rgba(108, 79, 247, 0.14) 0%, transparent 60%);
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #4f8ef7, #6c4ff7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      font-size: 2.2rem;
+      -webkit-text-fill-color: initial;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 52px;
+      text-align: center;
+    }
+
+    .portals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      max-width: 720px;
+      width: 100%;
+      padding: 0 24px;
+    }
+
+    @media(max-width:580px) {
+      .portals {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .portal-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 32px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .portal-card.patient::before {
+      background: linear-gradient(135deg, rgba(79, 142, 247, 0.08), rgba(108, 79, 247, 0.04));
+    }
+
+    .portal-card.admin::before {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(16, 185, 129, 0.04));
+    }
+
+    .portal-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .portal-card.patient:hover {
+      border-color: var(--accent);
+      box-shadow: 0 16px 48px rgba(79, 142, 247, 0.2);
+    }
+
+    .portal-card.admin:hover {
+      border-color: #22c55e;
+      box-shadow: 0 16px 48px rgba(34, 197, 94, 0.2);
+    }
+
+    .portal-card:hover::before {
+      opacity: 1;
+    }
+
+    .icon {
+      font-size: 3.5rem;
+      line-height: 1;
+    }
+
+    .portal-card h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .portal-card p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      max-width: 240px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .patient .pill {
+      background: rgba(79, 142, 247, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(79, 142, 247, 0.3);
+    }
+
+    .admin .pill {
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .footer {
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div style="text-align:center;">
+    <div class="logo"><span>🏥</span>MedConnect</div>
+    <p class="tagline">Patient Appointment Booking Assistant · Location-Aware</p>
+  </div>
+
+  <div class="portals">
+    <a class="portal-card patient" href="patient.html">
+      <div class="icon">👤</div>
+      <h2>Patient Portal</h2>
+      <p>Browse nearby clinics, search doctors by speciality, book appointment slots and track your bookings.</p>
+      <div class="pill">→ Enter as Patient</div>
+    </a>
+
+    <a class="portal-card admin" href="admin.html">
+      <div class="icon">🏥</div>
+      <h2>Clinic Admin Panel</h2>
+      <p>View daily appointments, update OP fee and payment status, track attendance and revenue analytics.</p>
+      <div class="pill">→ Enter as Admin</div>
+    </a>
+  </div>
+
+  <div class="footer">HCL Final Hackathon · MedConnect v1.0 · Running on localhost:5000</div>
+</body>
+
+</html>

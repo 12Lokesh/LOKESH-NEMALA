@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>MedConnect – Clinic Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        /* ── Admin-specific additions ── */
+        .admin-header {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(16, 185, 129, 0.08));
+            border-bottom: 1px solid var(--border);
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #22c55e;
+        }
+
+        .clinic-selector-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 16px 32px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .stat-card.green::after {
+            background: var(--success);
+        }
+
+        .stat-card.blue::after {
+            background: var(--accent);
+        }
+
+        .stat-card.red::after {
+            background: var(--danger);
+        }
+
+        .stat-card.orange::after {
+            background: var(--warning);
+        }
+
+        .stat-card.purple::after {
+            background: #a78bfa;
+        }
+
+        .stat-card .s-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-card .s-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .stat-card .s-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .attendance-ring {
+            width: 80px;
+            height: 80px;
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.15;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .admin-tab {
+            padding: 12px 24px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-family: inherit;
+            margin-bottom: -1px;
+        }
+
+        .admin-tab.active {
+            color: #22c55e;
+            border-bottom-color: #22c55e;
+        }
+
+        .admin-tab:hover {
+            color: var(--text);
+        }
+
+        .appt-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .appt-table th {
+            text-align: left;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--text-muted);
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        .appt-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+
+        .appt-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .appt-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .table-empty {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .inline-edit {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .inline-edit input,
+        .inline-edit select {
+            padding: 5px 8px;
+            font-size: 0.8rem;
+            width: auto;
+        }
+
+        .btn-save-row {
+            padding: 5px 12px;
+            font-size: 0.78rem;
+        }
+
+        .revenue-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .revenue-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        .upcoming-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .upcoming-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            background: var(--surface2);
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+
+        .upcoming-time {
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 50px;
+        }
+
+        .doc-pill {
+            background: rgba(79, 142, 247, 0.12);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .filter-row label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ADMIN HEADER -->
+    <div class="admin-header">
+        <div class="admin-brand">
+            <a href="index.html" style="color:var(--text-muted);font-size:1.3rem;text-decoration:none;">🏥</a>
+            <span>Clinic Admin Panel</span>
+            <span
+                style="font-size:0.75rem;background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3);padding:3px 10px;border-radius:20px;font-weight:500;">Admin</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--text-muted);" id="currentDateTime"></div>
+    </div>
+
+    <!-- CLINIC SELECTOR BAR -->
+    <div class="clinic-selector-bar">
+        <label style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">Clinic:</label>
+        <select id="adminClinic" style="width:280px;">
+            <option value="">— Select Clinic —</option>
+        </select>
+        <label style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">Date:</label>
+        <input type="date" id="adminDate" style="width:170px;" />
+        <button class="btn-primary" id="btnLoadAdmin" style="background:linear-gradient(135deg,#22c55e,#16a34a);">📊
+            Load Dashboard</button>
+        <a href="index.html" class="btn-ghost btn-sm">← Home</a>
+    </div>
+
+    <main class="main-wrap">
+
+        <!-- Not selected state -->
+        <div id="adminEmpty" style="padding:60px;text-align:center;color:var(--text-muted);">
+            <div style="font-size:3rem;margin-bottom:16px;">🏥</div>
+            <div style="font-size:1.1rem;font-weight:600;margin-bottom:8px;">Select a Clinic to Begin</div>
+            <div style="font-size:0.875rem;">Choose a clinic and date from the bar above, then click Load Dashboard
+            </div>
+        </div>
+
+        <!-- Dashboard content (hidden until clinic selected) -->
+        <div id="adminDashboard" class="hidden">
+
+            <!-- Clinic name banner -->
+            <div style="margin-bottom:20px;">
+                <h2 style="font-size:1.5rem;font-weight:800;" id="dashTitle">—</h2>
+                <p style="font-size:0.85rem;color:var(--text-muted);" id="dashSubtitle">—</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <span class="s-label">Total Appointments</span>
+                    <span class="s-value" id="statTotal">0</span>
+                    <span class="s-sub">All time for selected date</span>
+                </div>
+                <div class="stat-card green">
+                    <span class="s-label">Completed</span>
+                    <span class="s-value" style="color:var(--success)" id="statCompleted">0</span>
+                    <span class="s-sub">Patients seen</span>
+                </div>
+                <div class="stat-card orange">
+                    <span class="s-label">Attendance %</span>
+                    <span class="s-value" style="color:var(--warning)" id="statAttendance">0%</span>
+                    <span class="s-sub">Completed / Total</span>
+                </div>
+                <div class="stat-card red">
+                    <span class="s-label">No Shows</span>
+                    <span class="s-value" style="color:var(--danger)" id="statNoshow">0</span>
+                    <span class="s-sub">Missed appointments</span>
+                </div>
+                <div class="stat-card purple">
+                    <span class="s-label">Revenue Total</span>
+                    <span class="s-value" style="color:#a78bfa;font-size:1.5rem;" id="statRevTotal">₹0</span>
+                    <div class="revenue-bar">
+                        <div class="revenue-fill" id="revBar" style="width:0%"></div>
+                    </div>
+                    <span class="s-sub" id="statRevCollected">₹0 collected</span>
+                </div>
+                <div class="stat-card blue">
+                    <span class="s-label">Still Booked</span>
+                    <span class="s-value" style="color:var(--accent)" id="statBooked">0</span>
+                    <span class="s-sub">Upcoming today</span>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-atab="appointments">📋 Appointments</button>
+                <button class="admin-tab" data-atab="upcoming">⏰ Today's Queue</button>
+                <button class="admin-tab" data-atab="doctors">👨‍⚕️ Manage Doctors</button>
+            </div>
+
+            <!-- TAB: APPOINTMENTS TABLE -->
+            <div id="atab-appointments" class="tab-section">
+                <div class="filter-row">
+                    <label>Filter Status:</label>
+                    <select id="filterStatus">
+                        <option value="">All</option>
+                        <option value="BOOKED">BOOKED</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                        <option value="NOSHOW">NOSHOW</option>
+                    </select>
+                    <label>Filter Doctor:</label>
+                    <select id="filterDoctor">
+                        <option value="">All Doctors</option>
+                    </select>
+                    <button class="btn-ghost btn-sm" id="btnApplyFilter">Apply</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="appt-table">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>OP Fee (₹)</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="apptTableBody">
+                            <tr>
+                                <td colspan="8" class="table-empty">Load the dashboard to see appointments</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: TODAY'S QUEUE -->
+            <div id="atab-upcoming" class="tab-section hidden">
+                <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Today's Upcoming Queue</h3>
+                <div id="upcomingList" class="upcoming-list">
+                    <div class="table-empty">No upcoming appointments</div>
+                </div>
+            </div>
+
+            <!-- TAB: MANAGE DOCTORS -->
+            <div id="atab-doctors" class="tab-section hidden">
+
+                <!-- Add New Doctor Form -->
+                <div class="glass-card" style="margin-bottom:24px;">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;">➕ Add New Doctor</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Doctor Name *</label><input type="text" id="newDocName"
+                                placeholder="Dr. Full Name" /></div>
+                        <div class="form-group"><label>Speciality *</label>
+                            <!-- datalist = dropdown + free text combo -->
+                            <input type="text" id="newDocSpec" list="specOptions"
+                                placeholder="Type or pick a speciality" autocomplete="off" />
+                            <datalist id="specOptions">
+                                <option value="Cardiology">
+                                <option value="General Physician">
+                                <option value="Pediatrics">
+                                <option value="Orthopedics">
+                                <option value="Gynecology">
+                                <option value="Neurology">
+                                <option value="Dermatology">
+                                <option value="Homeopathy">
+                                <option value="Ayurvedic">
+                                <option value="ENT">
+                                <option value="Ophthalmology">
+                                <option value="Psychiatry">
+                                <option value="Dentistry">
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email <span style="color:#ef4444">*</span></label>
+                            <input type="email" id="newDocEmail" placeholder="doctor@clinic.com" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Phone <span style="color:#ef4444">*</span></label>
+                            <input type="tel" id="newDocPhone" placeholder="10-digit e.g. 9000000001" maxlength="10"
+                                minlength="10" pattern="\d{10}" inputmode="numeric"
+                                title="Phone must be exactly 10 digits" required />
+                        </div>
+                    </div>
+                    <!-- Inline Schedule -->
+                    <div
+                        style="margin-top:12px;margin-bottom:8px;font-size:0.82rem;font-weight:600;color:var(--text-muted);">
+                        📅 Working Schedule (add at least one day)</div>
+                    <div id="scheduleRows">
+                        <div class="form-row schedule-row" style="align-items:center;">
+                            <div class="form-group" style="flex:1">
+                                <select class="sch-day">
+                                    <option value="">— Day —</option>
+                                    <option>Monday</option>
+                                    <option>Tuesday</option>
+                                    <option>Wednesday</option>
+                                    <option>Thursday</option>
+                                    <option>Friday</option>
+                                    <option>Saturday</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1"><input type="time" class="sch-start"
+                                    placeholder="Start" /></div>
+                            <div class="form-group" style="flex:1"><input type="time" class="sch-end"
+                                    placeholder="End" /></div>
+                            <button class="btn-ghost btn-sm" onclick="addScheduleRow()" style="flex:0">+ Row</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin-top:12px;">
+                        <button class="btn-primary" id="btnAddDoctor"
+                            style="background:linear-gradient(135deg,#22c55e,#16a34a);">💾 Add Doctor</button>
+                    </div>
+                    <div id="addDocMsg" class="message hidden"></div>
+                </div>
+
+                <!-- Existing Doctors Table -->
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h3 style="font-size:1rem;font-weight:700;">👨‍⚕️ Current Doctors</h3>
+                    <button class="btn-ghost btn-sm" id="btnRefreshDoctors">🔄 Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table class="appt-table">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Name</th>
+                                <th>Speciality</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Working Days</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctorRosterBody">
+                            <tr>
+                                <td colspan="7" class="table-empty">Load the dashboard to see doctors</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div><!-- /adminDashboard -->
+
+    </main>
+
+    <!-- UPDATE MODAL -->
+    <div id="updateModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+            <h3>✏️ Update Appointment</h3>
+            <div class="modal-info" id="modalInfo"></div>
+            <div class="form-group">
+                <label>Appointment Status</label>
+                <select id="modalStatus">
+                    <option value="BOOKED">BOOKED</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                    <option value="CANCELLED">CANCELLED</option>
+                    <option value="NOSHOW">NOSHOW</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>OP Fee (₹)</label><input type="number" id="modalFee" min="0" step="50" />
+                </div>
+                <div class="form-group"><label>OP Status</label>
+                    <select id="modalOpStatus">
+                        <option value="PENDING">PENDING</option>
+                        <option value="PAID">PAID</option>
+                        <option value="WAIVED">WAIVED</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="btnSaveUpdate"
+                    style="background:linear-gradient(135deg,#22c55e,#16a34a);">💾 Save Changes</button>
+                <button class="btn-ghost" id="btnCloseModal">Cancel</button>
+            </div>
+            <div id="modalMsg" class="message hidden"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

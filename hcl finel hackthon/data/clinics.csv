@@ -1,0 +1,8 @@
+clinic_id,clinic_name,address,latitude,longitude,phone
+1,Apollo Clinic - Banjara Hills,Road No.2 Banjara Hills Hyderabad,17.4156,78.4347,040-23456789
+2,Fortis Hospital - Begumpet,Begumpet Hyderabad,17.4400,78.4700,040-33456789
+3,Care Hospital - Nampally,Nampally Hyderabad,17.3850,78.4750,040-43456789
+4,KIMS Hospital - Secunderabad,Minister Road Secunderabad,17.4399,78.5000,040-53456789
+5,Yashoda Hospital - Somajiguda,Somajiguda Hyderabad,17.4220,78.4580,040-63456789
+6,,Missing Address Clinic,17.5000,78.6000,040-99999999
+7,Duplicate Clinic,Road No.2 Banjara Hills Hyderabad,17.4156,78.4347,040-23456789

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>MedConnect – Patient Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        /* ── Patient-specific overrides ── */
+        .accent-color {
+            color: var(--accent);
+        }
+
+        .appt-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 14px 18px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .dot-BOOKED {
+            background: var(--accent);
+        }
+
+        .dot-COMPLETED {
+            background: var(--success);
+        }
+
+        .dot-CANCELLED {
+            background: var(--danger);
+        }
+
+        .dot-NOSHOW {
+            background: var(--warning);
+        }
+
+        .steps-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 28px;
+        }
+
+        .step {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .step.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .step.done {
+            color: var(--success);
+            border-bottom-color: var(--success);
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .doctor-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .doctor-card:hover,
+        .doctor-card.selected {
+            border-color: var(--accent);
+            background: rgba(79, 142, 247, 0.08);
+        }
+
+        .doctor-card.selected {
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        .speciality-tag {
+            background: rgba(79, 142, 247, 0.15);
+            color: var(--accent);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .search-hero {
+            background: linear-gradient(135deg, rgba(79, 142, 247, 0.12), rgba(108, 79, 247, 0.08));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .search-hero h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-row input,
+        .search-row select {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .clinic-distance {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(79, 142, 247, 0.12);
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            text-decoration: none;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .nav-back:hover {
+            color: var(--text);
+        }
+
+        .stat-mini {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-mini .lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-mini .val {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="index.html" class="nav-back" style="font-size:1.1rem;">🏥</a>
+            <span>Patient Portal</span>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="find">🔍 Find Doctors</button>
+            <button class="nav-tab" data-tab="book">📅 Book Slot</button>
+            <button class="nav-tab" data-tab="my">📋 My Appointments</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+            <select id="globalPatient" style="width:180px;font-size:0.8rem;padding:8px 12px;">
+                <option value="">Select Patient…</option>
+            </select>
+            <button class="btn-ghost btn-sm" id="btnQuickReg">+ Register</button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero" style="padding:32px;">
+        <div class="hero-content">
+            <h1 style="font-size:1.9rem;">Find Doctors Near You</h1>
+            <p style="margin-bottom:20px;">Browse clinics sorted by distance · Check availability · Book instantly</p>
+            <div class="location-bar">
+                <div class="loc-field"><label>Latitude</label><input type="number" id="userLat" placeholder="17.4156"
+                        step="0.0001" /></div>
+                <div class="loc-field"><label>Longitude</label><input type="number" id="userLon" placeholder="78.4347"
+                        step="0.0001" /></div>
+                <button class="btn-primary" id="btnFindClinics">🔍 Find Clinics</button>
+                <button class="btn-ghost" id="btnGPS">📍 My Location</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-wrap">
+
+        <!-- ══ TAB: FIND DOCTORS ══ -->
+        <section id="tab-find" class="tab-section">
+            <div class="search-hero">
+                <h3>Search by Doctor or Speciality</h3>
+                <div class="search-row">
+                    <input type="text" id="searchDoc" placeholder="Doctor name…" />
+                    <select id="filterSpec">
+                        <option value="">All Specialities</option>
+                        <option>Cardiology</option>
+                        <option>General Physician</option>
+                        <option>Pediatrics</option>
+                        <option>Orthopedics</option>
+                        <option>Gynecology</option>
+                        <option>Neurology</option>
+                        <option>Dermatology</option>
+                        <option>Homeopathy</option>
+                        <option>Ayurvedic</option>
+                        <option>ENT</option>
+                        <option>Ophthalmology</option>
+                        <option>Psychiatry</option>
+                        <option>Dentistry</option>
+                    </select>
+                    <select id="filterDay">
+                        <option value="">Any Day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                    </select>
+                </div>
+            </div>
+            <div class="section-header">
+                <h2>Available Clinics <span id="clinicCount" class="badge"></span></h2>
+            </div>
+            <div id="clinicsGrid" class="clinics-grid">
+                <div class="empty-state">Enter your location and click <strong>Find Clinics</strong></div>
+            </div>
+        </section>
+
+        <!-- ══ TAB: BOOK SLOT ══ -->
+        <section id="tab-book" class="tab-section hidden">
+            <div class="book-layout">
+                <div class="book-panel glass-card">
+                    <h2>📅 Book an Appointment</h2>
+
+                    <!-- Patient -->
+                    <div class="form-group">
+                        <label>Patient</label>
+                        <select id="bookPatient">
+                            <option value="">— select patient —</option>
+                        </select>
+                        <button class="btn-ghost btn-sm" id="btnNewPatient" style="margin-top:6px;">+ New
+                            Patient</button>
+                    </div>
+                    <div id="newPatientForm" class="sub-form hidden">
+                        <input type="text" id="newName" placeholder="Full Name *" />
+                        <input type="email" id="newEmail" placeholder="Email (e.g. name@email.com)" />
+                        <input type="tel" id="newPhone" placeholder="Phone (10 digits e.g. 9876543210)" maxlength="10"
+                            minlength="10" pattern="\d{10}" inputmode="numeric"
+                            title="Phone must be exactly 10 digits" />
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn-primary btn-sm" id="btnSavePatient">Save</button>
+                            <button class="btn-ghost btn-sm" id="btnCancelPatient">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group"><label>Clinic</label>
+                        <select id="bookClinic">
+                            <option value="">— select clinic —</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Doctor</label>
+                        <select id="bookDoctor" disabled>
+                            <option value="">— select clinic first —</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Date</label>
+                        <input type="date" id="bookDate" />
+                    </div>
+                    <div class="form-group">
+                        <label>Available 15-Min Slots</label>
+                        <div id="slotsContainer" class="slots-container"><span class="slot-hint">Select clinic, doctor
+                                &amp; date</span></div>
+                        <input type="hidden" id="selectedSlot" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>OP Fee (₹)</label><input type="number" id="bookOpFee"
+                                placeholder="500" min="0" step="50" /></div>
+                        <div class="form-group"><label>OP Status</label>
+                            <select id="bookOpStatus">
+                                <option value="PENDING">PENDING</option>
+                                <option value="PAID">PAID</option>
+                                <option value="WAIVED">WAIVED</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn-primary btn-full" id="btnBookAppt">✅ Confirm Booking</button>
+                    <div id="bookMsg" class="message hidden"></div>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="book-summary glass-card" id="bookSummary">
+                    <h3>Booking Preview</h3>
+                    <div id="sumEmpty" class="summary-empty">Fill in the form to preview</div>
+                    <div id="summaryContent" class="summary-content hidden">
+                        <div class="summary-row"><span>Patient</span><strong id="sumPatient">—</strong></div>
+                        <div class="summary-row"><span>Clinic</span><strong id="sumClinic">—</strong></div>
+                        <div class="summary-row"><span>Doctor</span><strong id="sumDoctor">—</strong></div>
+                        <div class="summary-row"><span>Speciality</span><strong id="sumSpec">—</strong></div>
+                        <div class="summary-row"><span>Date</span><strong id="sumDate">—</strong></div>
+                        <div class="summary-row"><span>Time Slot</span><strong id="sumTime">—</strong></div>
+                        <div class="summary-row"><span>OP Fee</span><strong id="sumFee">—</strong></div>
+                        <div class="summary-row"><span>Payment</span><strong id="sumOp">—</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ TAB: MY APPOINTMENTS ══ -->
+        <section id="tab-my" class="tab-section hidden">
+            <div class="section-header">
+                <h2>My Appointments</h2>
+                <div class="filter-bar">
+                    <select id="myPatientFilter">
+                        <option value="">Select patient to view bookings</option>
+                    </select>
+                    <button class="btn-primary" id="btnRefreshAppts">🔄 Refresh</button>
+                </div>
+            </div>
+            <!-- Mini stats -->
+            <div class="stats-row" id="myStats" style="display:none;">
+                <div class="stat-mini"><span class="lbl">Total</span><span class="val" id="myTotal">0</span></div>
+                <div class="stat-mini"><span class="lbl">Upcoming</span><span class="val accent-color"
+                        id="myUpcoming">0</span></div>
+                <div class="stat-mini"><span class="lbl">Completed</span><span class="val" style="color:var(--success)"
+                        id="myCompleted">0</span></div>
+            </div>
+            <div id="apptsList" class="appts-list">
+                <div class="empty-state">Select a patient and click Refresh</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- UPDATE MODAL (cancel an appointment) -->
+    <div id="updateModal" class="modal-overlay hidden">
+        <div class="modal glass-card">
+            <h3>Cancel Appointment</h3>
+            <div class="modal-info" id="modalInfo"></div>
+            <p style="font-size:0.875rem;color:var(--text-muted);">Are you sure you want to cancel this appointment?</p>
+            <div class="modal-footer">
+                <button class="btn-primary" id="btnConfirmCancel"
+                    style="background:linear-gradient(135deg,#ef4444,#dc2626);">Yes, Cancel</button>
+                <button class="btn-ghost" id="btnCloseModal">Keep Appointment</button>
+            </div>
+            <div id="modalMsg" class="message hidden"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="js/patient.js"></script>
+</body>
+
+</html>
